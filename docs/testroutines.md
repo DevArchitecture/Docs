@@ -3,36 +3,59 @@ id: testroutines
 title: Test Routines
 ---
 
-## Test Routines Management
+## Test projects
 
-**DevArchitecture** includes a test project. It includes both unit testing
-and integration testing. The basic infrastructure of the tests related
-to the layers has been created.
+**DevArchitecture** ships a test project covering unit, handler and API integration tests, plus
+Playwright E2E tests for the JS clients.
 
-![](./../media/image99.png)
+| Layer | Framework | Command |
+|-------|-----------|---------|
+| Backend unit / handlers / API | NUnit + WebApplicationFactory | `dotnet test` |
+| Backend API only | WebApplicationFactory | `dotnet test --filter "FullyQualifiedName~WebAPI"` |
+| Vue unit | Vitest | `cd clients/vue-admin && npx vitest run` |
+| React unit | Vitest | `cd clients/react-admin && npx vitest run` |
+| Angular unit | Jasmine / Karma | `cd clients/angular-admin && npx ng test --watch=false` |
+| E2E (Vue, Angular, React) | Playwright | `cd e2e && npm test` |
 
-One of the layers derived from **DevArchitecture Code Generator** and **IEntity** and **DocumentDbEntity**
-class is the test class of the related entity. When all layers are created from **Entities** with
-**DevArchitecture Code Generator**, a test class is automatically created under the
-**Test -> Business -> HandlerTest** folder.
+## Backend layout
 
-![](./../media/image100.png)
+```
+Tests/
+  Business/       handler, service and adapter tests
+  Core/           core utilities (JWT key validation, extensions)
+  WebAPI/         integration tests (pagination, token lifetime, revocation)
+  Helpers/        token builders, mock interfaces, test adapters
+```
 
-At the beginning of the most common problems with test writing, when test routines are written,
-there are problems such as not being able to find how to **Setup** and naming.
-**DevArchitecture Code Generator** aims to provide **Setup** and test routine classes ready-made.
+Handlers are tested directly through MediatR. A typical test builds the handler with mocked
+repositories, sends a command/query and asserts the `IDataResult`:
 
-It is up to the user to develop test routines after this stage.
-Checking whether there is an error by running tests before the
-application release will provide a healthier SDLC environment.
+```csharp
+[Test]
+public async Task Create_ReturnsSuccess_WhenRequestIsValid()
+{
+    var handler = new CreateProductCommandHandler(_repositoryMock.Object, _mapper);
+    var result = await handler.Handle(new CreateProductCommand { Name = "Pen" }, default);
+    Assert.That(result.Success, Is.True);
+}
+```
 
-**Note:** In test cases that require Mock Data, the developer has to define Mock Data.
-**DevArchitecture Code Generator** creates these fields by taking it to the comment line them **especially**.
-The developer needs to both examine and edit these fields belonging to the relevant class.
-**DevArchitecture Code Generator** is designed to provide the necessary redirection in comments.
+## E2E tests
 
-![](./../media/image101.png)
+`e2e/` uses Playwright with page objects and fixtures. The config starts the WebAPI in Development
+(EF InMemory, HTTPS on **5101**), seeds a group so relation dialogs have data, and runs the three
+JS clients. In CI the workflow installs browsers and accepts the untrusted dev certificate.
 
-**Example Mock Data Scope**
+```bash
+cd e2e
+npm install
+npx playwright install
+npm test
+```
+
+## CI
+
+`ci.yml` runs restore, a vulnerable-package scan, a Release build and `dotnet test` before building the
+Docker image. E2E runs in its own `e2e.yml` workflow. See [Docker and CI](docker).
 
 **authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

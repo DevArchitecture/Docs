@@ -1,73 +1,86 @@
 ---
 id: runprojectwebapi
-title: Proje Çalıştırma Web Api
+title: Web API Projesini Çalıştırma
 ---
 
+WebAPI **.NET 10** üzerinde çalışır ve **`/api/v1`** altında sürümlenmiş bir REST yüzeyi sunar.
+Swagger Production dışında (Development, Staging) **`https://localhost:5101/swagger`** adresindedir.
 
-***WebAPI*** Projesini çalıştırmak için öncelikle ***Visual Studio 2019*** üzerinden
-ortam değişkeni seçimi yapılmalıdır. Ekran üzerinde görülen ortam
-değişkenlerinin yapısı alt başlıklarda açıklanmıştır.
+## Çalıştırma profilleri
 
-![](./../../../../media/image16.png)
+Profiller `WebAPI/Properties/launchSettings.json` içindedir. Hepsi aynı portları kullanır:
 
-Eğer bu konfigürasyonlar üzerinde değişiklik yapılmak istenirse **WebAPI** üzerinde sağ tıklanır. Açılan Menüden **Properties** menüsüne tıklanır. Açılan ekranda **Debug** tabından istenilen düzenleme yapılır.
+| Profil | Ortam | Veritabanı |
+|--------|-------|------------|
+| `Dev_Development` | `Development` | **InMemoryDb** — veritabanı kurulumu gerekmez |
+| `Dev_Staging` | `Staging` | PostgreSql / MsSql (bkz. `appsettings.Staging.json`) |
+| `Dev_Production` | `Production` | PostgreSql / MsSql (bkz. `appsettings.Production.json`) |
+| `IIS Express` | `Development` | InMemoryDb |
+| `Docker` | `Docker` | InMemoryDb (bkz. [Docker ve CI](docker)) |
 
-![](./../../../../media/image44.png)
+HTTP: **5100**, HTTPS: **5101**.
 
-## WebAPI
+Komut satırından:
 
-![](./../../../../media/image17.png)
+```bash
+dotnet watch run --project ./WebAPI/WebAPI.csproj
+```
 
-### IIS Express
+`Development` profili için ek yapılandırma gerekmez — `appsettings.Development.json` içindeki örnek
+JWT anahtarı yerelde kabul edilir.
 
-Bu ortam değişkeni seçilerek proje başlatıldığında proje **InMemoryDb**
-desteğiyle birlikte çalışır. Herhangi bir veri tabanı kurulumuna ihtiyaç
-olmadan projenizi çalışır hale getirebilirsiniz. **IIS Express** ortam
-değişkeni Visual Studio ile ön tanımlı olarak gelmektedir.
+## JWT imzalama anahtarı (Staging, Production, Docker)
 
-### IIS_Development
+`WebAPI/appsettings.json` **anahtarsız** gelir ve `TokenOptions:SecurityKey` yoksa veya 32 byte'tan
+kısaysa API başlangıçta hata verir. Anahtarı yapılandırma üzerinden sağlayın:
 
-Bu ortam değişkeni seçilerek proje başlatıldığında proje **InMemoryDb**
-desteğiyle birlikte çalışır. Herhangi bir veri tabanı kurulumuna ihtiyaç
-olmadan projenizi çalışır hale getirebilirsiniz. **IIS_Development**
-ortam değişkeni DevArchitecture projesine özel olarak tanımlanmış bir
-ortam değişkenidir. Geliştirici ortamı için tavsiye edilen ortam
-değişkenidir. **WebAPI** projesinde bulunan
-**appsettings.Development.json** içinde herhangi bir değişiklik
-yapılmasına gerek yoktur.
+```bash
+export TokenOptions__SecurityKey="$(openssl rand -base64 32)"
+dotnet run --project ./WebAPI/WebAPI.csproj --launch-profile Dev_Staging
+```
 
-### IIS_Staging
+Bu depoda yayınlanmış anahtarlar `Development` dışında reddedilir. Ayrıntı: [Güvenlik](security).
 
-Bu ortam değişkeni seçilerek proje başlatıldığında proje **PostgreSql**
-veya **Ms Sql Server** desteğiyle birlikte çalışır. Bu veri tabanlarıyla
-çalışmak için gerekli kurulumların ve konfigürasyonların yapılmış olması
-gerekir **IIS_Staging** ortam değişkeni **DevArchitecture** projesine özel
-olarak tanımlanmış bir ortam değişkenidir. ***Geliştirici*** ve ***Demo*** ortamı
-için tavsiye edilen ortam değişkenidir. **WebAPI** projesinde bulunan
-**appsettings.Staging.json** dosyası içinden veri tabanı bağlantı
-cümleleri mevcut konfigürasyonlara göre düzenlenir.
+## Varsayılan yönetici hesabı
 
-![](./../../../../media/image18.png)
+Başlangıçta `OperationClaimCreatorMiddleware` tarafından eklenir:
 
-### IIS_Production
+| | |
+|---|---|
+| **Kullanıcı adı** | `admin@adminmail.com` |
+| **Şifre** | `Q1w212*_*` |
 
-Bu ortam değişkeni seçilerek proje başlatıldığında proje PostgreSql veya
-Ms Sql Server desteğiyle birlikte çalışır. Bu veritabanlarıyla çalışmak
-için gerekli kurulumların ve konfigürasyonların yapılmış olması gerekir
-**IIS_Production** ortam değişkeni **DevArchitecture** projesine özel olarak
-tanımlanmış bir ortam değişkenidir. ***Canlı Yayın*** ortamı için tavsiye
-edilen ortam değişkenidir. **WebAPI** projesinde bulunan
-**appsettings.Production.json** dosyası içinden veri tabanı bağlantı
-cümleleri mevcut konfigürasyonlara göre düzenlenir.
+Swagger üzerinden **`POST /api/v1/auth/login`** ile giriş yapın, dönen access token'ı **Authorize**
+düğmesine girin.
 
-![](./../../../../media/image19.png)
+> Geliştirme dışındaki hiçbir ortama geçmeden önce bu şifreyi değiştirin.
 
-**Kullanıcı Adı:** admin@adminmail.com
+## Kullanılabilir modüller
 
-**Parola:** Q1w212\*\_\*
+| Modül | Controller |
+|-------|------------|
+| Kimlik doğrulama | `Auth` — `login`, `refresh-token`, `logout`, `register`, `forgot-password`, `user-password`, `verify` |
+| Kullanıcılar | `Users` |
+| Gruplar ve grup claim'leri | `Groups`, `GroupClaims`, `UserGroups` |
+| İşlem ve kullanıcı claim'leri | `OperationClaims`, `UserClaims` |
+| Çoklu dil | `Languages`, `Translates` |
+| Loglar | `Logs` |
+| Showcase / cache demosu | `Showcase` |
 
-***Swagger*** üzerinden **Auth** modülünde  **/api/Auth/login** adresi ve giriş bilgileri kullanılarak sisteme giriş yapılır.
+## Operasyonel uç noktalar
 
-**Tebrikler!** Artık bir **DevArchitecture** geliştiricisi olarak aramıza **Hoşgeldiniz!**
+| Uç nokta | Amaç |
+|----------|------|
+| `/swagger` | API dokümantasyonu (Production dışında) |
+| `/healthz` | sağlık kontrolleri, Docker ve CI kullanır |
+| `/jobs` | Hangfire dashboard (`TaskSchedulerOptions:Path`, aynı bölümdeki basic auth) |
+| `/api/v1/users` | sayfalı liste, bkz. [Sayfalama](pagination) |
 
-**author:** Kerem VARIŞ
+## Yapılandırma bölümleri
+
+`WebAPI/appsettings.json` içinde `TokenOptions`, `EmailConfiguration`, `AppSettings`,
+`MessageBrokerOptions`, `CacheOptions`, `TaskSchedulerOptions`, `RateLimiting`,
+`ElasticSearchConfig`, `MongoDbSettings` ve `SeriLogConfigurations` bulunur. Ortama özel değerler
+`appsettings.<Ortam>.json` veya ortam değişkenlerine yazılmalıdır.
+
+**authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

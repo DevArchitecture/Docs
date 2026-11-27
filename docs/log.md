@@ -12,9 +12,11 @@ title: Log Aspect
 It comes with support for
 1. **FileLogger**
 2. **PostgreSqlLogger**
-3. **MongoDbLogger**
-4. **LogstashLogger**
-5. **MSTeamsLogger**
+3. **MsSqlLogger**
+4. **OracleLogger**
+5. **MongoDbLogger**
+6. **LogstashLogger**
+7. **MSTeamsLogger**
 
 By default, **FileLogger** is used.
 

@@ -31,6 +31,10 @@ yapılarak aşağıdaki komut örnekleri çalıştırılır.
 
 **$env:ASPNETCORE_ENVIRONMENT=<Highlight color="#FF0000">'Production'</Highlight>**
 
+> Migration'lar seçilen ortamın bağlantı dizesine karşı çalışır
+> (`appsettings.Staging.json` / `appsettings.Production.json`). EF aracını bir kez
+> `dotnet tool install --global dotnet-ef` ile kurun; tüm projeler `net10.0` hedefler.
+
 ## PostgreSql
 
 *PostgreSql* üzerinde migration çalıştırmak için sırasıyla aşağıdaki
@@ -44,7 +48,7 @@ Eğer IDE'den örneğin *Staging*'e migration yapılacaksa
 
 ![](./../../../../media/image29.png)
 
-2. *Visual Studio 2019* **View** -> **Other Windows** menüsünden **Package Manager Console** ekranı açılır.
+2. *Visual Studio 2022* **View** -> **Other Windows** menüsünden **Package Manager Console** ekranı açılır.
 
 ![](./../../../../media/image27.png)
 
@@ -81,7 +85,7 @@ Eğer IDE'den örneğin staging'e migration yapılacaksa
 
 ![](./../../../../media/image29.png)
 
-2. *Visual Studio 2019* **View** -> **Other Windows** menüsünden **Package Manager Console** ekranı açılır.
+2. *Visual Studio 2022* **View** -> **Other Windows** menüsünden **Package Manager Console** ekranı açılır.
 
 ![](./../../../../media/image27.png)
 
@@ -116,7 +120,7 @@ Eğer IDE'den örneğin staging'e migration yapılacaksa
 
 ![](./../../../../media/image29.png)
 
-2. *Visual Studio 2019* **View** -> **Other Windows** menüsünden **Package Manager Console** ekranı açılır.
+2. *Visual Studio 2022* **View** -> **Other Windows** menüsünden **Package Manager Console** ekranı açılır.
 
 ![](./../../../../media/image27.png)
 
@@ -131,7 +135,7 @@ Migrations/Ora**
 
 **$env:ASPNETCORE_ENVIRONMENT=<Highlight color="#2962FF">'Staging'</Highlight>**
 
-**Update-Database -context MsDbContext**
+**Update-Database -context OracleDbContext**
 
 ### Alternatif olarak komut satırı üzerinden migration
 

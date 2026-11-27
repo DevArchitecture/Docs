@@ -10,13 +10,16 @@ export const Highlight = ({children, color}) => ( <span style={{
     }}>{children}</span> );
 
 
-Open *Visual Studio 2019*. Click the **Create a new project** option.
+Open *Visual Studio 2022*. Click the **Create a new project** option.
 
 ![](./../media/image2.png)
 
 On the screen that opens, **DevArchitecture** is written in the **Search** field and
 the incoming **DevArchitecture Web Project** or **DevArchitecture with Angular Project project**
 template is selected.
+
+> The templates on the Marketplace follow the published extension release. For the latest
+> **.NET 10** version, clone the repository and start from the existing solution instead.
 
 ![](./../media/image3.png)
 

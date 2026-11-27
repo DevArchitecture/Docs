@@ -6,41 +6,69 @@ title: Database Selection and Configuration
 ## Business Layer
 ### Startup Class
 
-**Register** operation required for **Autofac** to **Business->Startup.cs** class is configured here.
-This is also where the **Development, Staging, Production** environment variables are managed.
-(***For details of environment variables, see*** [***Running Web Api Project***](runprojectwebapi)) Configuration for all
-environment variables is defined by **DevArchitecture Code Generator**.
-
-![](./../media/image35.png) 
-
-This class is also used to determine which database the system will work with.
+`Business/Startup.cs` is where Autofac registration, Hangfire and environment-specific service
+configuration are set up. The environment (Development, Staging, Production, Docker) selects which
+`Configure*Services` method runs.
 
 ### ConfigureDevelopmentServices Method
 
-By default, the **ConfigureDevelopmentServices** method is configured to work with **InMemoryDb**. No changes are required.
+Registers `DArchInMemory` — an EF Core **InMemory** context that seeds fake data. No database setup is
+required.
 
-![](./../media/image36.png)
+```csharp
+services.AddDbContext<ProjectDbContext, DArchInMemory>(ServiceLifetime.Transient);
+```
 
-### ConfigureStagingServices Method
-By default, the **ConfigureProductionServices** method is configured to work with PostgreSql.
-[Download PostgreSql](https://www.postgresql.org/download/)
+`ConfigureDockerServices` calls this method as well, so the container image runs without a database.
 
-![](./../media/image37.png)
+### ConfigureStagingServices / ConfigureProductionServices
 
-If **MsSql** is desired to be used, it is used as follows.
+Both register `ProjectDbContext`:
+
+```csharp
+services.AddDbContext<ProjectDbContext>();
+```
+
+`ProjectDbContext.OnConfiguring` uses **Npgsql** with the **`DArchPgContext`** connection string when no
+other provider is configured, so **PostgreSql** is the default target.
+
+## Switching to Microsoft SqlServer
+
+Register `MsDbContext` (it derives from `ProjectDbContext`) instead:
+
+```csharp
+services.AddDbContext<ProjectDbContext, MsDbContext>();
+```
+
+and fill `DArchMsContext` in `appsettings.Staging.json` / `appsettings.Production.json`.
+
 [Download MsSql](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
 
-![](./../media/image38.png)
+## Connection strings
 
-### ConfigureProductionServices Method
-By default, the **ConfigureProductionServices** method is configured to work with **PostgreSql**.
+Connection strings live under `ConnectionStrings` in the environment file:
+
+```json
+"ConnectionStrings": {
+  "DArchPgContext": "Host=localhost;Port=5432;Database=TestDb;Username=postgres;Password=test",
+  "DArchMsContext": "data source=(localdb)\\MSSQLLocalDB;initial catalog=TestDb;persist security info=False;user id=sa;password=test;"
+}
+```
+
+| Key | Provider |
+|-----|----------|
+| `DArchInMemory` | EF InMemory (Development) |
+| `DArchPgContext` | PostgreSQL |
+| `DArchMsContext` | SqlServer |
+| `DArchOracleContext` | Oracle |
+| `DArchMySqlContext` | MySQL |
+
 [Download PostgreSql](https://www.postgresql.org/download/)
 
-![](./../media/image40.png)
+## MongoDB
 
-If **MsSql** is desired to be used, it is used as follows.
-[Download MsSql](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
-
-![](./../media/image41.png)
+MongoDB is configured separately under `MongoDbSettings` (`ConnectionString`, `DatabaseName`) and is
+used for document entities, logs and caching scenarios. It runs alongside the relational context, not
+instead of it.
 
 **authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

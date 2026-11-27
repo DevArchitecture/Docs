@@ -1,42 +1,26 @@
 ---
 id: runprojectangular
-title: Running The Web API Project With Angular
+title: Running The Angular Admin Client
 ---
 
-The **WebAPI** project is run in the *Visual Studio* Development environment with the help of the **Start** button on the IDE or by pressing the *F5* or *CTRL + F5* keys on the keyboard. (bkz. [***Running The Web API Project***](runprojectwebapi))
+Start the **WebAPI** first ([Running The Web API Project](runprojectwebapi)), then the Angular admin.
+The client does not proxy requests — it calls **`https://localhost:5101/api/v1`** directly, so the API
+must be running and its development certificate trusted.
 
-![](./../media/image17.png)
+```bash
+cd clients/angular-admin
+npm install
+npm start        # ng serve --poll 1000
+```
 
-Right click on the **UIPreparation** project.
+Open **http://localhost:4200**.
 
-![](./../media/image20.png)
+**Username:** `admin@adminmail.com`
+**Password:** `Q1w212*_*`
 
-With the **Start New Instance** option under the **Debug** menu in the menu that opens, this project is also run without stopping the **WebAPI** project.
+The other clients use different ports; see [Admin Clients](clients).
 
-![](./../media/image21.png)
-
-This project will make the necessary setups for the ***Angular*** interface. Respectively:
-
-![](./../media/image22.png)
-
--   **Nodejs** packages will be downloaded
-
--   **VsCode** environment will open for project
-
--   The command **ng serve --open** will be run and the project will open with the default browser..
-
-![](./../media/image23.png)
-
-When the login screen comes
-
-**Username:** admin@adminmail.com
-
-**Password:** Q1w212\*\_\*
-
-Login to the system using the information.
-
-![](./../media/image24.png)
-
-**Congratulations!** Welcome aboard now as a **DevArchitecture** developer!
+> `UiPreparation/UI` (the legacy Material Dashboard sample) also uses port 4200. Stop one before
+> starting the other, or pass `ng serve --port 4300`.
 
 **authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

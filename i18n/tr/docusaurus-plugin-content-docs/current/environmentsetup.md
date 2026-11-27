@@ -5,7 +5,7 @@ title: DevArchitecture Ortam Kurulumu
 
 **DevArchitecture** için
 [marketplace.visualstudio.com](https://marketplace.visualstudio.com/search?term=devarchitecture&target=VS&category=All%20categories&vsVersion=&sortBy=Relevance)
-adresinden **Visual Studio 2019 Extension** paketleri indirilir ve
+adresinden **Visual Studio 2022 Extension** paketleri indirilir ve
 kurulur. Marketplace üzerinde 3 adet extension bulunmaktadır.
 
 ### NOT: 

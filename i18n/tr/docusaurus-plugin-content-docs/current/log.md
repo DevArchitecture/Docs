@@ -10,9 +10,11 @@ title: Log Aspect Kullanımı
 **DevArchitecture** ile **LogAspect**; 
 1. **FileLogger**
 2. **PostgreSqlLogger**
-3. **MongoDbLogger**
-4. **LogstashLogger**
-5. **MSTeamsLogger** desteğiyle gelir. Ön tanımlı olarak FileLogger kullanılır.
+3. **MsSqlLogger**
+4. **OracleLogger**
+5. **MongoDbLogger**
+6. **LogstashLogger**
+7. **MSTeamsLogger** desteğiyle gelir. Ön tanımlı olarak FileLogger kullanılır.
 
 ![](./../../../../media/image51.png)
 

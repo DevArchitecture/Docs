@@ -107,7 +107,7 @@ The **TodosController** is arranged as follows. It is marked with [[AllowAnonymo
 ![](./../media/image76.png)
 
 ### Running the Project
-The project is run by selecting the **IIS_Development** environment variable.
+The project is run by selecting the **Dev_Development** environment variable.
 
 ![](./../media/image77.png)
 

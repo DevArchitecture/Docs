@@ -19,14 +19,19 @@ yazılım geliştirme alt yapısıdır.
 küçük-orta ölçekli yazılım evleri ve kurumsal yazılım takımları için
 uygun bir yazılım geliştirme alt yapısıdır.
 
+## Neler var
 
-**.NET 7+,** **ASP.NET Core**, **Entity Framework Core** ve
-**MongoDB** yapılarının gücünü kullanır. Tanımlı olarak **InMemoryDb**,
-**PostgreSql**, **MsSql** ve **MongoDB** desteğiyle birlikte gelir. Tek satırlık
-bir konfigürasyon değişimi ile veri tabanı alt yapısı geçişi
-sağlanabilir.
+| | |
+|---|---|
+| **Backend** | **.NET 10** (`net10.0`), ASP.NET Core Web API, Entity Framework Core, Autofac, MediatR |
+| **API yüzeyi** | **`/api/v1`** altında sürümlenmiş REST (`x-dev-arch-version` başlığı desteklenir), JWT yetkilendirmeli Swagger |
+| **Veritabanları** | **InMemoryDb** (geliştirme), **PostgreSql**, **MsSql**, **MongoDB** |
+| **Yönetim istemcileri** | **Vue 3**, **Angular 19**, **React 19**, **Blazor WebAssembly** + Blazor Server host (bkz. [Yönetim İstemcileri](clients)) |
+| **Örnekler** | `UiPreparation/` altında eski Angular Material dashboard ve Flutter örneği |
+| **Kesişen konular** | Cache, log, transaction, validation aspect'leri; çoklu dil; RabbitMQ; ElasticSearch; Hangfire işleri; istek sınırlama |
+| **Araçlar** | Visual Studio Code Generator, `scripts/scaffold.sh` CLI, Playwright E2E, GitHub Actions CI |
 
-**Front-End** teknolojileri ile kullanıma hazır bir alt yapı sunar.
+Tek satırlık bir konfigürasyon değişimi ile veri tabanı alt yapısı geçişi sağlanabilir.
 
 Gelişmiş bir **Kullanıcı Yönetimi** ve **Çoklu Dil Desteği** ile
 birlikte gelir. Kullanıcılar; ***kişi, komut, sorgu, grup ve ekran bazlı***
@@ -35,6 +40,15 @@ olarak ***yetkilendirilebilir***. Kurumsal ve bireysel projelerde sorunsuz bir
 
 **DevArchitecture** **Code Generator** ile sadece veri tabanını temsil
 eden sınıfı yazar ve bütün katmanlar için üretilen kodlarla anında
-sisteminizi görsel olarak gösterebilir durumda olursunuz. Bu sayede hızlı müşteri ve çözüm ortaklarınızdan hızlı geri bildirimler alabilirsiniz.
+sisteminizi görsel olarak gösterebilir durumda olursunuz. Aynı işi terminalden
+[`scripts/scaffold.sh`](scaffold-cli) ile de yapabilirsiniz.
+
+## Sonraki adımlar
+
+1. [Kurulum ve Geliştirme Gereksinimleri](setup)
+2. [Yeni Proje Oluşturma](newproject)
+3. [Web API Projesini Çalıştırma](runprojectwebapi)
+4. [Yönetim İstemcileri](clients)
+5. [Güvenlik: JWT, istek sınırlama ve token iptali](security)
 
 **author:** Kerem VARIŞ

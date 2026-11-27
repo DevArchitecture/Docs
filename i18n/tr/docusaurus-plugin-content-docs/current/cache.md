@@ -3,31 +3,46 @@ id: cache
 title: Cache ve Cache Remove Aspect Kullanımı
 ---
 ### Ön Bilgi
-**DevArchitecture**  **Microsoft Memory Cache** ve **Redis Cache** desteğiyle gelir. Ön tanımlı olarak herhangi bir kurulum gerektirmemesi sebebiyle **Microsoft Memory Cache** tanımlı olarak gelir.
+**DevArchitecture** **Microsoft Memory Cache** ve **Redis Cache** desteğiyle gelir.
+Aktif uygulama **`Core/DependencyResolvers/CoreModule.cs`** içinde seçilir:
 
-Kullanınım değişikliğin sağlamak için **Core Katmanında Core -> DependencyResolvers -> CoreModule.cs** sınıfı içerisinden 
+- `AppSettings:Mode` = `Development` → **`MemoryCacheManager`**
+- diğer tüm modlar → **`RedisCacheManager`**, `CacheOptions` bölümünden oluşturulur; Redis başlatılamazsa
+  belleğe düşer
 
-**using Core.CrossCuttingConcerns.Caching.Microsoft;** eklenerek
+Tek bir uygulamayı sabitlemek için bu sınıftaki kaydı değiştirin:
 
-**services.AddSingleton<ICacheManager, MemoryCacheManager>();**
+```csharp
+using Core.CrossCuttingConcerns.Caching.Microsoft;
+services.AddSingleton<ICacheManager, MemoryCacheManager>();
+```
 
-ya da 
+ya da
 
-**using Core.CrossCuttingConcerns.Caching.Redis;** eklenerek
+```csharp
+using Core.CrossCuttingConcerns.Caching.Redis;
+services.AddSingleton<ICacheManager, RedisCacheManager>();
+```
 
-**services.AddSingleton<ICacheManager, RedisCacheManager>();** tanımıyla kullanılır.
-
+`WebAPI/appsettings.json` içindeki `CacheOptions` (`Host`, `Port`, `Password`, `Database`) Redis
+bağlantısını yapılandırır. Token iptalinin birden çok API örneğinde çalışması için de Redis gerekir —
+bkz. [Güvenlik](security).
 
 ![](./../../../../media/image49.png)
 
-**CacheAspect** ve **CacheRemoveAspect** Attibuteleri için gerekli kütüphane ***Core Katmanı*** altından gelmektedir. 
+**CacheAspect** ve **CacheRemoveAspect** Attibuteleri için gerekli kütüphane ***Core Katmanı*** altından gelmektedir.
 Referans kütüphanesi için aşağıdaki satır usingler arasına eklenir.
 
 **using Core.Aspects.Autofac.Caching;**
 
+`CacheAspect` dönen sonucu istek tipi ve özelliklerinden oluşturulan bir anahtarla saklar ve süre
+dolana kadar bu değeri döndürür. `CacheRemoveAspect` başarılı bir komuttan sonra pattern'ine (`GetGroup`,
+`GetUser`, …) uyan tüm anahtarları siler; böylece ekleme/güncelleme/silme işlemleri listeleri tazeler.
+`MemoryCacheManager` yazdığı anahtarların bir kaydını tutar; pattern ile silme hem bellek hem Redis
+sağlayıcısında aynı şekilde çalışır.
+
 ### Cache Aspect Kullanımı
 **CacheAspect**'ler **Business -> Handlers -> <SınıfAdi> -> Queries** klasörü altında bulunan **Query** sınıfları içinde **Handle** metotları üzerinde **Attribute** olarak kullanılır.
-
 
 ![](./../../../../media/image45.png)
 
@@ -38,13 +53,21 @@ Referans kütüphanesi için aşağıdaki satır usingler arasına eklenir.
 
 **CacheAspect** attribute içine parametre olarak **duration** isminde **int** bir değer alır. Bu değer ön tanımlı olarak 60 dakikadır. Üzerinde kullanıldığı metotun önem derecesine ve mimari tasarımın gerekliliklerine göre süre artıralabilir veya azaltılabilir.
 
+> **Dikkat:** anahtar, HTTP context'inden değil isteğin özelliklerinden oluşturulur. Kullanıcıyı handler
+> içinde çözen ve isteğinde kullanıcı kimliği bulunmayan bir query'ye `CacheAspect` koymayın — tüm
+> çağıranlar ilk kullanıcının sonucunu alır. Bu tür veriyi kullanıcı bazında açıkça cache'leyin;
+> `GetUserClaimsFromCacheQuery` `UserIdForClaim={userId}` anahtarını okur ve bu yüzden `[CacheAspect]`
+> taşımaz.
+
 ### Cache Remove Aspect Kullanımı
 
 **CacheRemoveAspect**'ler **Business -> Handlers -> <SınıfAdi> -> Commands** klasörü altında bulunan **Command** sınıfları içinde **Handle** metotları üzerinde **Attribute** olarak kullanılır.
 
 ![](./../../../../media/image47.png)
 
-Bu metot içine **string** olarak ilgili sınıfın **"Get"** metodunlarını tarayacağını belirten bir **pattern** alır. Bu metotların cache üzerinde işaretli değerlerini bulur, siler ve tekrar cache mekanizmasına ekler. Böylelikle yeni eklenen, güncellenen ve silinen kayıtlara uygun bir şekilde tekrar cache yapılmış olur.
+Bu metot içine **string** olarak ilgili sınıfın **"Get"** metodunlarını tarayacağını belirten bir **pattern** alır. Bu metotların cache üzerinde işaretli değerleri bulunur, silinir ve tekrar cache mekanizmasına eklenir. Böylelikle yeni eklenen, güncellenen ve silinen kayıtlara uygun şekilde tekrar cache yapılmış olur.
+
+Pattern verilmezse aspect onu komut tipi adından türetir (`CreateProductCommandHandler` → `GetProduct`).
 
 ![](./../../../../media/image48.png)
 

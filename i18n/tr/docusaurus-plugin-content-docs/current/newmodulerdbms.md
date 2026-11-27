@@ -44,6 +44,10 @@ Tüm katmanlar için gerekli sınıf, metot ve konfigürasyonların oluşturulma
 
 Bu işlem sonunda bir **Migration** ihtiyacı oluşmuşsa **Migration** işlemi başlatılır. (bkz. [***Migration Yönetimi***](migration))
 
+> Terminal mi tercih ediyorsunuz? `./scripts/scaffold.sh Product Name:string Price:decimal` aynı
+> iskeleti (entity, DTO, repository, handler'lar, controller, test) üretir.
+> Bkz. [CLI ile İskelet Üretimi](scaffold-cli).
+
 ## Business Katmanı
 ### Startup Sınıfı
 **Business->Startup.cs** sınıfına **Autofac** için gerekli olan **Register** işlemi burada konfigüre edilir. Burası aynı zamanda **Development, Staging, Production** ortam değişkenlerinin yönetildiği yerdir. Tüm ortam değişkenleri için konfigürasyon **DevArchitecture Code Generator** tarafından tanımlanır.

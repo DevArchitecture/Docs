@@ -54,6 +54,9 @@ anahtarı** miras olarak aktarılmaktadır.
 Database First yaklaşımı için **DevArchitecture Code Generator**
 kullanılır.
 
+> Code Generator eklentisi yalnızca Windows/Visual Studio içindir. Code First terminal akışı için
+> [`scripts/scaffold.sh`](scaffold-cli) kullanın.
+
 ![](./../../../../media/image9.png)
 
 Açılan ekranda bağlanılacak veri tabanı ve bağlantı bilgileri

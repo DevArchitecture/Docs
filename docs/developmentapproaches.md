@@ -47,6 +47,9 @@ Example class writing for **MongoDB** is presented as follows.
 
 **DevArchitecture Code Generator** is used for the **Database First** approach.
 
+> The Code Generator extension is Windows/Visual Studio only. For a Code First terminal workflow use
+> [`scripts/scaffold.sh`](scaffold-cli).
+
 ![](./../media/image9.png)
 
 On the screen that opens, the database to be connected and the connection information

@@ -1,44 +1,26 @@
 ---
 id: runprojectangular
-title: Proje Çalıştırma Angular ve WebAPI
+title: Angular Yönetim İstemcisini Çalıştırma
 ---
 
-**WebAPI** projesi *Visual Studio* Geliştirme ortamında IDE üzerinden **Start** butonu yardımıyla ya da klavye üzerinden *F5* veya *CTRL + F5* tuşlarına basılarak çalıştırılır. (bkz. [***Web Api Projesini Çalıştırma***](runprojectwebapi))
+Önce **WebAPI**'yi başlatın ([Web API Projesini Çalıştırma](runprojectwebapi)), sonra Angular istemcisini.
+İstemci istekleri proxy'lemez; doğrudan **`https://localhost:5101/api/v1`** adresine gider. Bu yüzden API
+çalışıyor olmalı ve geliştirme sertifikası güvenilir olmalıdır.
 
-![](./../../../../media/image17.png)
+```bash
+cd clients/angular-admin
+npm install
+npm start        # ng serve --poll 1000
+```
 
-**UIPreparation** projesi üzerinde sağ tıklanır.
+**http://localhost:4200** adresini açın.
 
-![](./../../../../media/image20.png)
+**Kullanıcı adı:** `admin@adminmail.com`
+**Şifre:** `Q1w212*_*`
 
-Açılan menüde ***Debug*** menüsü altında ***Start New Instance*** seçeneğiyle ***WebAPI***
-projesi durdurulmadan bu proje de çalıştırılır.
+Diğer istemciler farklı portlar kullanır; bkz. [Yönetim İstemcileri](clients).
 
-![](./../../../../media/image21.png)
+> `UiPreparation/UI` (eski Material Dashboard örneği) de 4200 portunu kullanır. Birini durdurun veya
+> `ng serve --port 4300` ile başlatın.
 
-Bu proje ***Angular*** arayüzü için gerekli kurulumları yapacaktır. Sırasıyla:
-
-![](./../../../../media/image22.png)
-
--   **Nodejs** paketleri indirilecek
-
--   **VsCode** ortamı proje için açılacak
-
--   **ng serve --open** komutu çalıştırılacak proje varsayılan tarayıcı ile
-    açılacaktır.
-
-![](./../../../../media/image23.png)
-
-Giriş ekranı geldiğinde
-
-**Kullanıcı Adı:** admin@adminmail.com
-
-**Parola:** Q1w212\*\_\*
-
-Bilgileri kullanılarak sisteme giriş yapılır.
-
-![](./../../../../media/image24.png)
-
-**Tebrikler!** Artık bir **DevArchitecture** geliştiricisi olarak aramıza **Hoşgeldiniz!**
-
-**author:** Kerem VARIŞ
+**authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

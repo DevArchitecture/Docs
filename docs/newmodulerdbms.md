@@ -43,6 +43,9 @@ Defining **DbSet** into **DataAccess->Concrete->EntityFramework->Contexts->Proje
 
 If there is a need for **Migration** at the end of this process, the **Migration** process is started. (See [***Migration Management***](migration))
 
+> Prefer a terminal? `./scripts/scaffold.sh Product Name:string Price:decimal` generates the same
+> skeleton (entity, DTO, repository, handlers, controller, test). See [CLI Scaffolding](scaffold-cli).
+
 ## Business Layer
 ### Startup Class
 

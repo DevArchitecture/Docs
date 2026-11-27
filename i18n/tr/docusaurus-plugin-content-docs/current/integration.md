@@ -99,7 +99,7 @@ Bu klasör altına **GetTodosQuery** isminde bir Query Sınıfı oluşturulur.
 ![](./../../../../media/image76.png)
 
 ### Projenin Çalıştırılması
-Proje **IIS_Development** ortam değişkeni seçilerek çalıştırılır.
+Proje **Dev_Development** ortam değişkeni seçilerek çalıştırılır.
 
 ![](./../../../../media/image77.png)
 

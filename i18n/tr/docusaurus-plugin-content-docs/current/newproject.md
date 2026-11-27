@@ -10,7 +10,7 @@ export const Highlight = ({children, color}) => ( <span style={{
     }}>{children}</span> );
 
 
-*Visual Studio 2019* açılır. **Create a new project** seçeneği tıklanır.
+*Visual Studio 2022* açılır. **Create a new project** seçeneği tıklanır.
 
 ![](./../../../../media/image2.png)
 

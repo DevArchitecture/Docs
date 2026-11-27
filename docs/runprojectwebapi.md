@@ -3,68 +3,85 @@ id: runprojectwebapi
 title: Running The Web API Project
 ---
 
+The WebAPI runs on **.NET 10** and exposes a versioned REST surface at **`/api/v1`**.
+Swagger is enabled outside Production (Development, Staging) at **`https://localhost:5101/swagger`**.
 
-In order to run the ***WebAPI*** Project, the environment variable must first be selected
-through ***Visual Studio 2019***. The structure of the environment variables seen on the
-screen is explained in the subheadings.
+## Launch profiles
 
-![](./../media/image16.png)
+Profiles are defined in `WebAPI/Properties/launchSettings.json`. All of them bind the same ports:
 
-If you want to make changes on these configurations, right click on **WebAPI**.
-Click the **Properties** menu from the drop-down menu. On the screen that opens,
-the desired arrangement is made from the **Debug** tab.
+| Profile | Environment | Database |
+|---------|-------------|----------|
+| `Dev_Development` | `Development` | **InMemoryDb** — no database setup needed |
+| `Dev_Staging` | `Staging` | PostgreSql / MsSql (see `appsettings.Staging.json`) |
+| `Dev_Production` | `Production` | PostgreSql / MsSql (see `appsettings.Production.json`) |
+| `IIS Express` | `Development` | InMemoryDb |
+| `Docker` | `Docker` | InMemoryDb (see [Docker and CI](docker)) |
 
-![](./../media/image44.png)
+HTTP: **5100**, HTTPS: **5101**.
 
-## WebAPI
+Command line:
 
-![](./../media/image17.png)
+```bash
+dotnet watch run --project ./WebAPI/WebAPI.csproj
+```
 
-### IIS Express
+For the `Development` profile no configuration is required — the sample JWT key in
+`appsettings.Development.json` is accepted locally.
 
-When the project is started by selecting this environment variable,
-the project runs with **InMemoryDb** support. You can make your project work without
-the need for any database setup. The **IIS Express** environment variable comes
-by default with Visual Studio.
+## JWT signing key (Staging, Production, Docker)
 
-### IIS_Development
+`WebAPI/appsettings.json` ships **without** a signing key and the API fails fast at startup when
+`TokenOptions:SecurityKey` is missing or shorter than 32 bytes. Provide it through configuration:
 
-When the project is started by selecting this environment variable,
-the project runs with **InMemoryDb** support. You can make your project
-work without the need for any database setup. The **IIS_Development** environment
-variable is an environment variable defined specifically for the DevArchitecture
-project. It is the recommended environment variable for the developer environment.
-There is no need to make any changes in **appsettings.Development.json** in the **WebAPI** project.
+```bash
+export TokenOptions__SecurityKey="$(openssl rand -base64 32)"
+dotnet run --project ./WebAPI/WebAPI.csproj --launch-profile Dev_Staging
+```
 
-### IIS_Staging
+Keys that were published in this repository are rejected outside `Development`.
+Details: [Security](security).
 
-When the project is started by selecting this environment variable,
-the project works with **PostgreSql** or **Ms Sql Server** support.
-To work with these databases, the necessary setups and configurations must be made.
-The **IIS_Staging** environment variable is an environment variable that is defined
-specifically for the **DevArchitecture** project. It is the recommended environment variable
-for ***Developer*** and ***Demo*** environment. In the **appsettings.Staging.json** file in the
-**WebAPI** project, database connection sentences are arranged according to the existing configurations.
+## Default admin account
 
-![](./../media/image18.png)
+Seeded at startup by `OperationClaimCreatorMiddleware`:
 
-### IIS_Production
+| | |
+|---|---|
+| **Username** | `admin@adminmail.com` |
+| **Password** | `Q1w212*_*` |
 
-When the project is started by selecting this environment variable, the project works with
-PostgreSql or Ms Sql Server support. To work with these databases, the necessary setups
-and configurations must be made. The **IIS_Production** environment variable is an environment
-variable defined specifically for the **DevArchitecture** project. It is the recommended environment
-variable for the ***Live*** environment. The database connection sentences are arranged according
-to the existing configurations in the **appsettings.Production.json** file in the **WebAPI** project.
+Log in through Swagger with **`POST /api/v1/auth/login`**, then use the **Authorize** button with the
+returned access token.
 
-![](./../media/image19.png)
+> Change the seeded password before any non-development deployment.
 
-**Username:** admin@adminmail.com
+## Available modules
 
-**Password:** Q1w212\*\_\*
+| Module | Controller |
+|--------|------------|
+| Authentication | `Auth` — `login`, `refresh-token`, `logout`, `register`, `forgot-password`, `user-password`, `verify` |
+| Users | `Users` |
+| Groups and group claims | `Groups`, `GroupClaims`, `UserGroups` |
+| Operation and user claims | `OperationClaims`, `UserClaims` |
+| Multi-language | `Languages`, `Translates` |
+| Logs | `Logs` |
+| Showcase / cache demo | `Showcase` |
 
-Login to system is made using the **/api/Auth/login** address and login information in the **Auth** module via ***Swagger***.
+## Operational endpoints
 
-**Congratulations!** Welcome aboard now as a **DevArchitecture** developer!
+| Endpoint | Purpose |
+|----------|---------|
+| `/swagger` | API documentation (outside Production) |
+| `/healthz` | health checks, used by Docker and CI |
+| `/jobs` | Hangfire dashboard (`TaskSchedulerOptions:Path`, basic auth from the same section) |
+| `/api/v1/users` | paged list, see [Pagination](pagination) |
+
+## Configuration sections
+
+`WebAPI/appsettings.json` contains `TokenOptions`, `EmailConfiguration`, `AppSettings`,
+`MessageBrokerOptions`, `CacheOptions`, `TaskSchedulerOptions`, `RateLimiting`,
+`ElasticSearchConfig`, `MongoDbSettings` and `SeriLogConfigurations`. Environment-specific values
+belong in `appsettings.<Environment>.json` or environment variables.
 
 **authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

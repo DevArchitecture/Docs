@@ -1,42 +1,73 @@
 ---
 id: databaseselection
-title: Veri Tabanı Seçimi ve Yapılandırması
+title: Veritabanı Seçimi ve Yapılandırması
 ---
 
 ## Business Katmanı
 ### Startup Sınıfı
-**Business->Startup.cs** sınıfına **Autofac** için gerekli olan **Register** işlemi burada konfigüre edilir. Burası aynı zamanda **Development, Staging, Production** ortam değişkenlerinin yönetildiği yerdir. (***Ortam değişkenlerinin detayı için bkz.*** [***Web Api Projesini Çalıştırma***](runprojectwebapi))
- Tüm ortam değişkenleri için konfigürasyon **DevArchitecture Code Generator** tarafından tanımlanır.
 
-![](./../../../../media/image35.png) 
-
-Bu sınıf aynı zamanda sistemin hangi veri tabanı ile çalışacağını belirlemek için de kullanılır.
+`Business/Startup.cs`; Autofac kaydı, Hangfire ve ortama özel servis yapılandırmasının yapıldığı yerdir.
+Ortam (Development, Staging, Production, Docker) hangi `Configure*Services` metodunun çalışacağını belirler.
 
 ### ConfigureDevelopmentServices Metodu
-**ConfigureDevelopmentServices** metodu ön tanımlı olarak **InMemoryDb** ile çalışacak şekilde konfigüre edilmiştir.
-Herhangi bir değişiklik yapılması gerekmemektedir.
 
-![](./../../../../media/image36.png)
+`DArchInMemory` kaydeder — sahte veri üreten EF Core **InMemory** context'i. Veritabanı kurulumu
+gerekmez.
 
-### ConfigureStagingServices Metodu
-**ConfigureStagingServices** metodu ön tanımlı olarak **PostgreSql** ile çalışacak şekilde konfigüre edilmiştir. [Download PostgreSql](https://www.postgresql.org/download/)
+```csharp
+services.AddDbContext<ProjectDbContext, DArchInMemory>(ServiceLifetime.Transient);
+```
 
-![](./../../../../media/image37.png)
+`ConfigureDockerServices` de bu metodu çağırır; container imajı veritabanı olmadan çalışır.
 
-**MsSql** kullanılmak istenirse aşağıdaki şekilde kullanılır.
-[Download MsSql](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
+### ConfigureStagingServices / ConfigureProductionServices
 
-![](./../../../../media/image38.png)
+İkisi de `ProjectDbContext` kaydeder:
 
-### ConfigureProductionServices Metodu
-**ConfigureProductionServices** metodu ön tanımlı olarak **PostgreSql** ile çalışacak şekilde konfigüre edilmiştir.
-[Download PostgreSql](https://www.postgresql.org/download/)
+```csharp
+services.AddDbContext<ProjectDbContext>();
+```
 
-![](./../../../../media/image40.png)
+`ProjectDbContext.OnConfiguring`, başka bir sağlayıcı yapılandırılmadığında **`DArchPgContext`** bağlantı
+dizesiyle **Npgsql** kullanır; yani **PostgreSql** varsayılan hedeftir.
 
-**MsSql** kullanılmak istenirse aşağıdaki şekilde kullanılır.
-[Download MsSql](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
+## Microsoft SqlServer'a geçiş
 
-![](./../../../../media/image41.png)
+`ProjectDbContext`'ten türeyen `MsDbContext`'i kaydedin:
 
-**author:** Kerem VARIŞ
+```csharp
+services.AddDbContext<ProjectDbContext, MsDbContext>();
+```
+
+ve `appsettings.Staging.json` / `appsettings.Production.json` içindeki `DArchMsContext` değerini doldurun.
+
+[MsSql indir](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
+
+## Bağlantı dizeleri
+
+Bağlantı dizeleri ortam dosyasındaki `ConnectionStrings` bölümündedir:
+
+```json
+"ConnectionStrings": {
+  "DArchPgContext": "Host=localhost;Port=5432;Database=TestDb;Username=postgres;Password=test",
+  "DArchMsContext": "data source=(localdb)\\MSSQLLocalDB;initial catalog=TestDb;persist security info=False;user id=sa;password=test;"
+}
+```
+
+| Anahtar | Sağlayıcı |
+|---------|-----------|
+| `DArchInMemory` | EF InMemory (Development) |
+| `DArchPgContext` | PostgreSQL |
+| `DArchMsContext` | SqlServer |
+| `DArchOracleContext` | Oracle |
+| `DArchMySqlContext` | MySQL |
+
+[PostgreSql indir](https://www.postgresql.org/download/)
+
+## MongoDB
+
+MongoDB ayrı olarak `MongoDbSettings` (`ConnectionString`, `DatabaseName`) altında yapılandırılır ve
+doküman varlıkları, loglar ve cache senaryoları için kullanılır. İlişkisel context'in yerine değil,
+yanında çalışır.
+
+**authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

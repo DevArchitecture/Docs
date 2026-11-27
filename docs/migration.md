@@ -31,6 +31,10 @@ the following command examples are run after the selection is made.
 
 **$env:ASPNETCORE_ENVIRONMENT=<Highlight color="#FF0000">'Production'</Highlight>**
 
+> Migrations run against the connection string of the selected environment
+> (`appsettings.Staging.json` / `appsettings.Production.json`). Install the EF tool once with
+> `dotnet tool install --global dotnet-ef`; all projects target `net10.0`.
+
 ## PostgreSql
 
 To run migration on *PostgreSql*, run the following commands respectively.
@@ -43,7 +47,7 @@ If migration will be done via IDE, for example to *Staging*;
 
 ![](./../media/image29.png)
 
-2. The **Package Manager Console** screen opens from the *Visual Studio 2019* **View** -> **Other Windows** menu.
+2. The **Package Manager Console** screen opens from the *Visual Studio 2022* **View** -> **Other Windows** menu.
 
 ![](./../media/image27.png)
 
@@ -79,7 +83,7 @@ If migration will be done via IDE, for example to *Staging*;
 
 ![](./../media/image29.png)
 
-2. The **Package Manager Console** screen opens from the *Visual Studio 2019* **View** -> **Other Windows** menu.
+2. The **Package Manager Console** screen opens from the *Visual Studio 2022* **View** -> **Other Windows** menu.
 
 ![](./../media/image27.png)
 
@@ -113,7 +117,7 @@ If migration will be done via IDE, for example to *Staging*;
 
 ![](./../media/image29.png)
 
-2. The **Package Manager Console** screen opens from the *Visual Studio 2019* **View** -> **Other Windows** menu.
+2. The **Package Manager Console** screen opens from the *Visual Studio 2022* **View** -> **Other Windows** menu.
 
 ![](./../media/image27.png)
 
@@ -128,7 +132,7 @@ Migrations/Ora**
 
 **$env:ASPNETCORE_ENVIRONMENT=<Highlight color="#2962FF">'Staging'</Highlight>**
 
-**Update-Database -context MsDbContext**
+**Update-Database -context OracleDbContext**
 
 ### Alternatively, migration via command line
 

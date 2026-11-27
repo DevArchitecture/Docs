@@ -3,30 +3,62 @@ id: newcomponentangular
 title: Creating a Component (Angular)
 ---
 
-Right-click on the relevant class for a module that was previously prepared to
-present data from the **DevArchitecture** WebAPI layer. From the menu that opens,
-click **DevArchitecture Menu** -> **Create Angular Files**, respectively.
+`clients/angular-admin` is a standalone Angular 19 application. CRUD screens are not generated one by
+one: a single `ResourcePageComponent` renders any module, driven by configuration. Adding a screen means
+registering the module in three places.
 
-![](./../media/image105.png)
+## 1. Module definition
 
-In order to reduce the **DevArchitecture** dependency of Front-End support, it is set to create an ng component in a folder you want.
+`src/app/core/api.service.ts` holds `CLIENT_MODULES`:
 
-![](./../media/image106.png)
+```ts
+export const CLIENT_MODULES: ClientModule[] = [
+  { key: "product", label: "Products", route: "/product", resourcePath: "/products" }
+];
+```
 
-In order for the created *ng component* to work in the system, the necessary files must be added to the system in 3 stages after creating.
+`resourcePath` is the API path relative to `/api/v1`; endpoints that return `PaginatedResult` are
+handled by `getAllRows`.
 
-1. The **declarations** in ***admin-layout.module.ts*** are added to the *Component Class*.
+## 2. Route
 
-![](./../media/image102.png)
+`src/app/app.routes.ts`:
 
-2. It is added as a *path* to the **AdminLayoutRoutes** section in ***admin-layout.routing.ts***.
-   
-![](./../media/image104.png)
+```ts
+{ path: "product", component: ResourcePageComponent, canActivate: [authGuard],
+  data: { moduleKey: "product" } },
+```
 
-3. It is added as a path to the **USERROUTES** section in ***sidebar.components.ts***.
-   
-![](./../media/image103.png)
+## 3. Menu labels
 
+Sidebar labels resolve through `menu.<key>`. Add `menu.product` to the translation sources used by
+`TranslationService` (`tr-TR` and `en-US`); the module `label` is only a fallback.
 
+## 4. Custom behaviour
+
+`ResourcePageComponent` switches on `moduleKey` for module-specific buttons — for example the user
+claims, group claims and password actions shown for `user` and `group`. Guard them with
+`canClaim("<CommandName>")` so the UI matches the API authorization:
+
+```html
+<button *ngIf="moduleKey === 'user' && canClaim('UpdateUserClaimCommand')" ...>
+```
+
+## 5. Verify
+
+```bash
+cd clients/angular-admin
+npm start
+npx ng test --watch=false
+```
+
+Log in, open the new route and confirm list, create, update and delete all hit the expected endpoints
+([Pagination](pagination) explains the list response shape).
+
+## Note on the Code Generator
+
+The Visual Studio Code Generator's *Create Angular Files* command targets the legacy
+`UiPreparation/UI` module structure (`admin-layout.module.ts`, `admin-layout.routing.ts`,
+`sidebar.components.ts`). It does not apply to `clients/angular-admin`.
 
 **authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

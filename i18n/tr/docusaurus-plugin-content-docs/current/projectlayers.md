@@ -1,61 +1,121 @@
 ---
 id: projectlayers
-title: Mimari Yapı
+title: Mimari
 ---
 
-Proje katmanları arasında bulunan hiyerarşi ve iş akışı aşağıdaki
-sıralamaya uygun şekildedir. Manuel olarak geliştirme yapılacağında
-aşağıdaki düzen korunarak geliştirme yapılabilir. Ancak
-**DevArchitecture Code Generator** kullanılması **DevArchitecture**
-geliştirici ekibi tarafından tavsiye edilmektedir.
+Katmanlar arasındaki hiyerarşi ve iş akışı aşağıdaki sıradadır. Elle geliştirme yapılırken bu sıra
+korunabilir. Ancak **DevArchitecture** geliştirici ekibi **DevArchitecture Code Generator**
+(veya [`scripts/scaffold.sh`](scaffold-cli)) kullanılmasını önerir.
 
+```
+Entities  →  DataAccess  →  Business  →  WebAPI  →  clients/*
+                              ↑
+                            Tests
+```
 
 ## Core
 
-**DevArchitecture** alt yapısının tüm çekirdek sistemlerini içerir. 
+**DevArchitecture** altyapısının tüm çekirdek sistemlerini içerir.
 
-Bu katman Cross Cutting Concern, Generic Repository, Jwt, Mail, RabbitMQ, Elastic Search vb. yapıların AOP yöntemleriyle ve/veya tek satırlık kodlarla hazır olarak sunulduğu katmandır.
+Bu katman Cross Cutting Concern, Generic Repository, Jwt, Mail, RabbitMQ, Elastic Search, cache,
+Hangfire zamanlayıcı ve sonuç tiplerini barındırır. AOP metotları ve/veya tek satır kodla hazır sunulan
+yapıların bulunduğu katmandır.
 
-Özel olarak bir değişiklik yapılması beklenmemektedir. 
-**DevArchitecture** ekibi olarak gerekli güncelleme ve ek geliştirmeler tarafımızdan daimi olarak yapılmaktadır.
-Ancak istenilen şekilde değiştirilmesinde bir sakınca yoktur.
-Proje ihtiyaçlarına yönelik olarak kendiniz değiştirebilir veya bizimle iletişime geçebilirsiniz.
+Özel değişiklik beklenmez. **DevArchitecture** ekibi olarak gerekli güncellemeler ve ek geliştirmeler
+sürekli yapılmaktadır. Ancak istenildiği gibi değiştirilmesinde sakınca yoktur. Proje ihtiyaçları için
+kendiniz değiştirebilir veya bizimle iletişime geçebilirsiniz.
 
 ## Entities
 
-Projenizin veri tabanı varlıklarını temsil edeceğiniz katmandır. Bu
-varlıkların ilişkisel veri tabanı veya doküman odaklı veri tabanı
-nesneleri olduğunu tanımlayacağınız katmandır.
+Projenizin veritabanı varlıklarını temsil edeceğiniz katmandır. Bu katman, bu varlıkları ilişkisel
+veritabanı veya doküman tabanlı veritabanı nesneleri olarak tanımladığınız katmandır.
 
-Bir proje geliştirilme aşamasında ilk giriş noktası bu katmandır. Burada oluşturulan bir sınıf üzerinden tüm katmanlar şekillenir.
+- İlişkisel varlıklar **`IEntity`** uygular ve `Entities/Concrete` altında yer alır.
+- Doküman tabanlı varlıklar **`DocumentDbEntity`** sınıfından türer.
+- API ile paylaşılan DTO'lar `Core/Entities/Dtos` altındadır.
+
+Bu katman bir projenin geliştirilmesinde ilk giriş noktasıdır. Tüm katmanlar burada oluşturulan bir
+sınıf üzerinden şekillenir.
 
 ## DataAccess
 
-Projenizin veri erişim katmanıdır. Bu katman veri tabanı ilişkilerinin yapıldığı, Contextlerin belirlendiği ve veri tabanı erişim teknolojilerinin kullanıldığı (*EFCore, MongoDb vb.*) katmandır.
+Projenizin veri erişim katmanıdır. Veritabanı ilişkilerinin kurulduğu, Context'lerin belirlendiği ve
+veritabanı erişim teknolojilerinin (EFCore, MongoDb vb.) kullanıldığı katmandır.
+
+`ProjectDbContext`, `DataAccess/Concrete/EntityFramework/Contexts` altındadır; repository'ler ve
+konfigürasyonlar yanında yer alır.
 
 ## Business
 
-Projenizin tüm iş kurallarının yazılacağı, entegrasyon mekanizmalarının yerleştirileceği katmandır.
-***CQRS*** yaklaşımı sayesinde tüm kuralları esnek bir yapıda sunabilirsiniz. İster monolitik istenirse de microservis mimarilerine uygun olarak hizmet sunumu gerçekleştirilebilir.
+Projenizin tüm iş kurallarının yazılacağı ve entegrasyon mekanizmalarının yerleştirileceği katmandır.
+***CQRS*** yaklaşımı sayesinde tüm kuralları esnek bir yapıda sunabilirsiniz. Servis sunumu monolitik
+veya mikroservis mimarilerine uygun şekilde yapılabilir.
+
+Handler'lar `Business/Handlers/<Entity>/{Commands,Queries}`, doğrulama kuralları `ValidationRules`,
+harici servis adaptörleri `Business/Adapters` altındadır.
+
+Autofac kaydı, ortama özel servis yapılandırması ve veritabanı seçimi `Business/Startup.cs` içinde yapılır.
 
 ## Tests
 
-Projenizin test katmanıdır. Tüm iş kuralı testleri burada ilgili
-birimler altında yazılır. ***DevArchitecture Code Generator*** ile test katmanı ve ilgili sınıflar için test setup ve rutinleri otomatik olarak hata vermeyecek şekilde oluşturulur. Ancak test rutinleri içerisinde bulunan açıklama satırları ve geliştirilecek olan algoritmaları değiştirmek geliştirici inisiyatifine bırakılır. [***Test Rutinleri***](testroutines)  başlığı altında detaylı olarak ele alınacaktır.
+Projenizin test katmanıdır. Tüm iş kuralı testleri ilgili birimler altında burada yazılır.
+
+| Klasör | İçerik |
+|--------|--------|
+| `Tests/Business` | handler ve servis testleri |
+| `Tests/Core` | çekirdek yardımcılar, JWT doğrulama dahil |
+| `Tests/WebAPI` | API entegrasyon testleri (sayfalama, token ömrü, iptal) |
+| `Tests/Helpers` | token üreticileri, mock arayüzler, adaptörler |
+
+Bkz. [Test Rutinleri](testroutines).
 
 ## WebAPI
 
-Projenizin önyüz çatılarıyla (*Front-End Frameworks*) iletişim kuracağı API yüzeyi katmanıdır.
-Güvenlik mekanizmasıyla birlikte gelir. **Auth** modülü metotları dışında
-tüm API yüzeyi için sisteme giriş yapmış bir kullanıcı bilgisi bekler.
+Projenizin ön yüz çerçeveleriyle haberleşeceği API yüzey katmanıdır. Güvenlik mekanizmasıyla gelir.
+**Auth** modülü metotları (`login`, `register`, `refresh-token`, …) dışında tüm API yüzeyi için giriş
+yapmış kullanıcı bilgisi bekler.
 
-***Kullanıcı Yönetimi, Çoklu Dil Desteği, Performans Metrikleri, Authorization Modülleri*** hazır olarak kullanıma sunulur. Tercih edilen bir önyüz çatısı (Front-End Framework) ile birlikte kullanılabilir.
+- Sürümlenmiş rotalar: **`/api/v1/...`** (varsayılan 1.0, `x-dev-arch-version` başlığı desteklenir).
+- `jti` iptali, istek sınırlama ve global hata yönetimi içeren JWT bearer kimlik doğrulaması.
+- Production dışında (Development, Staging) Bearer yetkilendirmeli Swagger.
+- Sağlık kontrolü için `/healthz`, Hangfire dashboard için `/jobs`.
 
-***Swagger ve DevArchitecture Code Generator*** yardımıyla metot dokümantasyonu hazır olarak sunulur. Böylelikle farklı geliştirici ekipleriyle iletişimin kolaylaştırılması öngörülmüştür.
+***Kullanıcı Yönetimi, Çoklu Dil Desteği, Performans Metrikleri, Yetkilendirme Modülleri*** hazır gelir.
 
-## UIPreparation
+## clients
 
-*Angular* arayüzünün kurulumu için gerekli kurulum projesidir. ***DevArchitecture*** projesinin yeteneklerini görsel olarak sunabilmek ve geliştiricilere yol gösterici olması açısından kullanılmıştır. 
-(***Not: Kullanımı Opsiyoneldir.***)
+Yönetim ön yüzleri. .NET çözümünün parçası olmayan ayrı uygulamalardır:
 
-**author:** Kerem VARIŞ
+| Klasör | Teknoloji |
+|--------|-----------|
+| `clients/vue-admin` | Vue 3 + PrimeVue + Vite |
+| `clients/angular-admin` | Angular 19 + PrimeNG |
+| `clients/react-admin` | React 19 + PrimeReact + Vite |
+| `clients/blazor-admin` | Blazor WebAssembly + Radzen |
+| `clients/blazor-admin-server` | WASM uygulamasının ASP.NET Core sunucusu |
+| `clients/contracts` | paylaşılan istek/yanıt şekilleri |
+
+Portlar ve komutlar için [Yönetim İstemcileri](clients).
+
+## e2e
+
+Çalışan WebAPI'ye karşı Vue, Angular ve React istemcileri için Playwright uçtan uca testleri.
+Bkz. [Test Rutinleri](testroutines).
+
+## UiPreparation (eski)
+
+Orijinal *Angular* arayüzünün kurulumu için gerekli projedir. ***DevArchitecture*** projesinin
+yeteneklerini görsel olarak sunmak ve geliştiricilere rehberlik etmek için kullanılmıştır. İçinde bir
+**Flutter** örneği de bulunur.
+
+***Not: Yeni Angular çalışmaları için `clients/angular-admin` tercih edin; `UiPreparation` opsiyoneldir.***
+
+## Diğer klasörler
+
+| Klasör | Amaç |
+|--------|------|
+| `scripts` | `scaffold.sh`, `smoke-webapi.sh`, `export-openapi.sh` |
+| `docs` | geçiş notları, sayfalama örneği, yayın planları |
+| `shared` | tüm projelerin paylaştığı analyzer kuralları |
+
+**authors:** Kerem VARIŞ, Veli GÖRGÜLÜ

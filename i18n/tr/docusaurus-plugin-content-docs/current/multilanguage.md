@@ -27,16 +27,21 @@ eklenmektedir. Ayrıca bazı temel kelime çevirileri de **Translates** tablosun
 Dil ile ilgili **CRUD** operasyonları **LanguagesController**, çeviri ile ilgili
 CRUD operasyonları ise **TranslatesController** üzerinden gerçekleştirilir.
 
-Bir dile ait çeviriler **TranslatesController** üzerinde bulunan
-**gettranslatesbylang** ***GET*** metodu ile elde edilir. Bu metod parametre
-olarak dil kodu almaktadır(en-US, tr-TR vb.). **Cevap** (Response) olarak **Key**, **Value**
-değerinde **Json** nesnesi dönmektedir.
+Bir dile ait çeviriler **TranslatesController** üzerindeki
+**`GET /api/v1/translates/languages/{lang}`** uç noktasından elde edilir. Dil kodunu (en-US, tr-TR, …)
+parametre olarak alır ve **Key**/**Value** çiftlerinden oluşan bir **Json** nesnesi döndürür.
 
-Örnek request : **/WebAPI/api/Translates/gettranslatesbylang?lang=en-US**
+Örnek istek: **`https://localhost:5101/api/v1/translates/languages/en-US`**
+
+Kullanılabilir dil kodları **`GET /api/v1/languages/codes`** ile listelenir.
 
 ![](./../../../../media/image89.png)
 
 ## AngularUI
+
+> Bu bölüm eski `UiPreparation/UI` örneğini anlatır. `clients/` altındaki yönetim istemcileri aynı
+> çevirileri açılışta API'den yükler, üst çubukta dil seçici sunar ve varsayılan olarak **tr-TR**
+> kullanır.
 
 AngularUI tarafında dil işlemleri için **ng-translate** kütüphanesi
 kullanılmaktadır. **AngularUI** kısmında varsayılan dil olarak **Türkçe (tr-TR)**
@@ -67,7 +72,7 @@ yapmaktadır. **API** ile iletişim **TranslationService** isimli bir sınıf
 üzerinden gerçekleştirilmektedir.
 
 **AngularUI** projesi ilk ayağa kalktığı zaman varsayılan dil **Türkçe** olduğu için **API**
-den **Türkçe** çevirileri getirmektedir. (**api/Translates/gettranslatesbylang?lang=tr-TR**) **Login** ekranında başka bir dil seçilmesi durumunda **API** den o dile ait çeviriler getirilir ve **Logout** oluncaya kadar seçilen dil ile ilgili çeviriler ekranda görülür.
+den **Türkçe** çevirileri getirmektedir. (**/api/v1/translates/languages/tr-TR**) **Login** ekranında başka bir dil seçilmesi durumunda **API** den o dile ait çeviriler getirilir ve **Logout** oluncaya kadar seçilen dil ile ilgili çeviriler ekranda görülür.
 
 
 **author:** Kerem VARIŞ

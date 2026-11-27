@@ -28,16 +28,22 @@ are added to the **Translates** table.
 Language-related **CRUD** operations are performed via the **LanguagesController**,
 and translation-related CRUD operations are performed via the **TranslatesController**.
 
-Translations of a language are obtained with the **gettranslatesbylang** ***GET*** method on the **TranslatesController**.
-This method takes a language code as a parameter (en-US, en-TR, etc.). Returns **json** object containing (**Key**,**Value**) as **response**.
+Translations of a language are obtained from **`GET /api/v1/translates/languages/{lang}`** on the **TranslatesController**.
+It takes a language code (en-US, tr-TR, …) and returns a JSON object of **Key**/**Value** pairs.
 
-Example request : **/WebAPI/api/Translates/gettranslatesbylang?lang=en-US**
+Example request: **`https://localhost:5101/api/v1/translates/languages/en-US`**
+
+Available language codes are listed by **`GET /api/v1/languages/codes`**.
 
 ![](./../media/image89.png)
 
 ## AngularUI
 
-**AngularUI** uses **ng-translate** library for language operations. **Turkish (tr-TR)** is assigned
+> This section describes the legacy `UiPreparation/UI` sample. The admin clients under `clients/` load
+> the same translations from the API on startup, expose a language selector in the top bar, and default
+> to **tr-TR**.
+
+**AngularUI** uses the **ng-translate** library for language operations. **Turkish (tr-TR)** is assigned
 as the default language in **AngularUI**. The default language is changed via **AppComponent**.
 
 ![](./../media/image90.png)
@@ -63,7 +69,7 @@ Example **Json** Format
 Communication with the **API** is done through a class called **TranslationService**.
 
 When the **AngularUI** project runs for the first time, the default language is **Turkish**,
-so it brings **Turkish** translations from the **API**. (**api/Translates/gettranslatesbylang?lang=tr-TR**)
+so it brings **Turkish** translations from the **API**. (**/api/v1/translates/languages/tr-TR**)
 If another language is selected on the **login** screen, translations of that language are retrieved
 from the **API** and the translations related to the selected language are displayed on the screen until **Logout**.
 
