@@ -63,7 +63,7 @@ function Feature({imageUrl, title, description}) {
 function Home() {
   const context = useDocusaurusContext();
 
-  var tagline = <Translate>Open Source Rapid Application Framework for .Net 7</Translate>;
+  var tagline = <Translate>Open Source Rapid Application Framework for .NET 10</Translate>;
 
   const {siteConfig = {}} = context;
   return (
